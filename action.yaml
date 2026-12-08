@@ -56,25 +56,13 @@ inputs:
   NODE_VERSION:
     description: Node.js version to setup
     required: false
-    default: "26.13"
+    default: "26.14"
   DISABLE_NPM_CACHE:
     description: Disable npm cache
     required: false
     default: "false"
   BUF_TOKEN:
     description: Token for Buf registry
-    required: false
-    default: ""
-  SHEETJS_TOKEN:
-    description: Token for SheetJS registry
-    required: false
-    default: ""
-  NODE_PACKAGE_MANAGER:
-    description: Node package manager to use (npm, yarn, or pnpm)
-    required: false
-    default: "npm"
-  FILTER:
-    description: Git checkout filter
     required: false
     default: ""
 
@@ -140,7 +128,6 @@ runs:
         fetch-depth: ${{ inputs.REPO_DEPTH }}
         ref: ${{ inputs.VERSION_TAG }}
         repository: ${{ inputs.REPOSITORY }}
-        filter: ${{ inputs.FILTER }}
 
     - name: Git Config
       run: |
@@ -153,7 +140,7 @@ runs:
       uses: actions/setup-node@v6
       with:
         node-version: ${{ inputs.NODE_VERSION }}
-        cache: ${{ inputs.NODE_PACKAGE_MANAGER }}
+        cache: npm
 
     - name: Setup Nodejs Without Cache
       if: inputs.DISABLE_NPM_CACHE == 'true'
@@ -175,13 +162,6 @@ runs:
       run: |
         npm config set '@buf:registry' 'https://buf.build/gen/npm/v1/'
         npm config set '//buf.build/gen/npm/v1/:_authToken' ${{ inputs.BUF_TOKEN }}
-      shell: bash
-
-    - name: Configure NPM registry for SheetJS
-      if: inputs.SHEETJS_TOKEN != ''
-      run: |
-        npm config set '@sheet:registry' 'https://pylon.sheetjs.com:54111/'
-        npm config set '//pylon.sheetjs.com:54111/:_authToken' ${{ inputs.SHEETJS_TOKEN }}
       shell: bash
 
     - name: Install Global NPM Packages

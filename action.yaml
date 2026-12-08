@@ -56,7 +56,7 @@ inputs:
   NODE_VERSION:
     description: Node.js version to setup
     required: false
-    default: "26.13"
+    default: "26.14"
   DISABLE_NPM_CACHE:
     description: Disable npm cache
     required: false
